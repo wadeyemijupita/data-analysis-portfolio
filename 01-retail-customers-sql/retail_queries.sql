@@ -1,4 +1,4 @@
--- Project : Which customers keep a UK online retailer growing?
+-- Project 1 : Which customers keep a UK online retailer growing?
 -- Data: Online Retail II, UCI Machine Learning Repository (CC BY 4.0), Chen, D. (2012)
 -- Dialect: BigQuery Standard SQL. Dataset name: retail. Raw table: retail.raw_sales
 
