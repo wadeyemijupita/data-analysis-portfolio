@@ -1,8 +1,8 @@
--- Project 1: Which customers keep a UK online retailer growing?
+-- Project : Which customers keep a UK online retailer growing?
 -- Data: Online Retail II, UCI Machine Learning Repository (CC BY 4.0), Chen, D. (2012)
 -- Dialect: BigQuery Standard SQL. Dataset name: retail. Raw table: retail.raw_sales
 
--- 1. PROFILE THE RAW DATA. Always count problems before fixing them.
+-- 1. PROFILING THE RAW DATA. Problems are counted before fixing them.
 SELECT
   COUNT(*) AS total_rows,
   COUNTIF(customer_id IS NULL) AS rows_without_customer,
@@ -12,8 +12,8 @@ SELECT
   MAX(invoice_date) AS last_sale
 FROM retail.raw_sales;
 
--- 2. BUILD A CLEAN TABLE.
--- Removes exact duplicate rows, cancellations, bad quantities and prices,
+-- 2. BUILDING A CLEAN TABLE.
+-- Removing duplicate rows, cancellations, bad quantities and prices,
 -- and codes that are not products (postage, bank charges, manual adjustments).
 CREATE OR REPLACE TABLE retail.clean_sales AS
 SELECT DISTINCT
