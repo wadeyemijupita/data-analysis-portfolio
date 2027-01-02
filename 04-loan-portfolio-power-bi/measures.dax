@@ -1,0 +1,63 @@
+// Loan portfolio dashboard: DAX measures
+// Table: 'Loan Data' (one row per loan)
+
+// ---------- Already in the dashboard ----------
+Repayment Rate = DIVIDE ( SUM ( 'Loan Data'[amount_paid_ngn] ), SUM ( 'Loan Data'[total_amount_due_ngn] ) )
+
+Portfolio At Risk =
+CALCULATE ( SUM ( 'Loan Data'[outstanding_balance_ngn] ), 'Loan Data'[days_past_due] > 30 )
+
+PAR Ratio = DIVIDE ( [Portfolio At Risk], SUM ( 'Loan Data'[outstanding_balance_ngn] ), 0 )
+
+NPL Ratio =
+DIVIDE (
+    CALCULATE (
+        SUM ( 'Loan Data'[outstanding_balance_ngn] ),
+        'Loan Data'[loan_status] IN { "Non-Performing", "Written Off" }
+    ),
+    SUM ( 'Loan Data'[outstanding_balance_ngn] ),
+    0
+)
+
+// ---------- New: loans, provisions ----------
+Loans = COUNTROWS ( 'Loan Data' )
+
+Late Loans = CALCULATE ( [Loans], 'Loan Data'[days_past_due] > 30 )
+
+Provision Cover =
+DIVIDE ( SUM ( 'Loan Data'[ecl_provision_ngn] ), SUM ( 'Loan Data'[outstanding_balance_ngn] ) )
+
+// ---------- New: call planner ----------
+// Create the slider first: Modeling > New parameter > Numeric range.
+// Name: Calls. Minimum 10, maximum 600, increment 10, default 200.
+// Power BI then makes the measure [Calls Value].
+
+// Calculated COLUMN: 1 = biggest late balance
+Balance Rank =
+IF (
+    'Loan Data'[days_past_due] > 30,
+    RANKX (
+        FILTER ( ALL ( 'Loan Data' ), 'Loan Data'[days_past_due] > 30 ),
+        'Loan Data'[outstanding_balance_ngn], , DESC
+    )
+)
+
+// Calculated COLUMN: 1 = longest overdue (ties go to the bigger balance)
+Overdue Rank =
+IF (
+    'Loan Data'[days_past_due] > 30,
+    RANKX (
+        FILTER ( ALL ( 'Loan Data' ), 'Loan Data'[days_past_due] > 30 ),
+        'Loan Data'[days_past_due] + 'Loan Data'[outstanding_balance_ngn] / 10000000, , DESC
+    )
+)
+
+Reach Biggest First =
+VAR n = [Calls Value]
+RETURN
+    DIVIDE ( CALCULATE ( [Portfolio At Risk], 'Loan Data'[Balance Rank] <= n ), [Portfolio At Risk] )
+
+Reach Longest Overdue First =
+VAR n = [Calls Value]
+RETURN
+    DIVIDE ( CALCULATE ( [Portfolio At Risk], 'Loan Data'[Overdue Rank] <= n ), [Portfolio At Risk] )
